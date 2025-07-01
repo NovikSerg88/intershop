@@ -1,11 +1,14 @@
 package com.novik.intershop.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.*;
 
 import java.math.BigDecimal;
 
+@Table(name = "items")
 @Entity
 @Data
 @NoArgsConstructor
@@ -19,6 +22,7 @@ public class Item {
 
     private String description;
 
+    @Column(name = "img_path")
     private String imgPath;
 
     private BigDecimal price;

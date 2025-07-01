@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - include:
+      file: changeset/01-create-table-items.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changeset/02-create-table-orders.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changeset/03-create-table-orders_items.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changeset/04-create-index-order-id.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changeset/05-create-index-item-id.yaml
+      relativeToChangelogFile: true

@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: v1.0-create-index-item-id
+      author: novik
+      comment: Create index for item_id in orders_items
+      changes:
+        - createIndex:
+            tableName: orders_items
+            indexName: idx_order_item_item_id
+            columns:
+              - column:
+                  name: item_id
+                  descending: false
