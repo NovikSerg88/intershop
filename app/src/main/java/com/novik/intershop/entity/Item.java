@@ -13,17 +13,21 @@ import java.math.BigDecimal;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(of = "id")
 public class Item {
 
     @Id
     private Long id;
 
+    @NonNull
     private String title;
 
+    @NonNull
     private String description;
 
     @Column(name = "img_path")
     private String imgPath;
 
+    @NonNull
     private BigDecimal price;
 }
