@@ -10,7 +10,9 @@ import java.math.BigDecimal;
 
 @Table(name = "items")
 @Entity
-@Data
+@Builder
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")

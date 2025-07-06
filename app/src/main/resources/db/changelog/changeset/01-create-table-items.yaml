@@ -2,7 +2,6 @@ databaseChangeLog:
   - changeSet:
       id: v1.0-create-table-items
       author: novik
-      comment: Create table 'item'
       changes:
         - createTable:
             tableName: items
@@ -13,6 +12,7 @@ databaseChangeLog:
                   autoIncrement: true
                   constraints:
                     primaryKey: true
+                    nullable: false
               - column:
                   name: title
                   type: VARCHAR(255)

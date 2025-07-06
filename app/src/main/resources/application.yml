@@ -11,6 +11,7 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+    drop-first: true
   jpa:
     hibernate:
       jakarta.persistence.schema-generation.database.action: none
@@ -18,5 +19,6 @@ spring:
     show-sql: true
   sql:
     init:
-      mode: never
+      mode: always
+      encoding: utf-8
 
