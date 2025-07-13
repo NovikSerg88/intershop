@@ -6,9 +6,13 @@ import com.novik.intershop.utils.Action;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static java.util.Objects.isNull;
 
@@ -32,15 +36,27 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public List<ItemDto> getCart() {
-        return itemService.findAllItemsById(cart.keySet().stream().toList())
+        Map<Long, ItemDto> itemsMap = itemService.findAllItemsById(new ArrayList<>(cart.keySet()))
                 .stream()
-                .map(this::convertItemsWithCartCount)
-                .toList();
+                .collect(Collectors.toMap(ItemDto::getId, Function.identity()));
+
+        return cart.entrySet().stream()
+                .map(entry -> {
+                    ItemDto item = itemsMap.get(entry.getKey());
+                    item.setCount(entry.getValue());
+                    return item;
+                })
+                .collect(Collectors.toList());
     }
 
-    private ItemDto convertItemsWithCartCount(ItemDto itemDto) {
-        Integer cartCount = cart.getOrDefault(itemDto.getId(), 0);
-        itemDto.setCount(cartCount);
-        return itemDto;
+
+    @Override
+    public Map<Long, Integer> getCartItemsWithCounts() {
+        return new HashMap<>(cart);
+    }
+
+    @Override
+    public void clearCart() {
+        cart.clear();
     }
 }

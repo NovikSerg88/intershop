@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: v1.0-create-table-items
+      id: 1
       author: novik
       changes:
         - createTable:
@@ -26,10 +26,6 @@ databaseChangeLog:
               - column:
                   name: img_path
                   type: VARCHAR(255)
-                  constraints:
-                    nullable: false
               - column:
                   name: price
-                  type: NUMERIC(10, 2)
-                  constraints:
-                    nullable: false
+                  type: DECIMAL(10, 2)

@@ -1,9 +1,6 @@
 package com.novik.intershop.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -19,6 +16,7 @@ import java.math.BigDecimal;
 public class Item {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NonNull
@@ -30,6 +28,6 @@ public class Item {
     @Column(name = "img_path")
     private String imgPath;
 
-    @NonNull
+    @Column(precision = 10, scale = 2)
     private BigDecimal price;
 }

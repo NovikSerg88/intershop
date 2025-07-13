@@ -1,6 +1,5 @@
 package com.novik.intershop.dto;
 
-import com.novik.intershop.entity.Item;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,10 +12,10 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class ItemDto {
-    public Long id;
-    public String title;
-    public String description;
-    public String imgPath;
-    public int count;
-    public BigDecimal price;
+    private Long id;
+    private String title;
+    private String description;
+    private String imgPath;
+    private BigDecimal price;
+    private Integer count;
 }

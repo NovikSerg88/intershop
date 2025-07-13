@@ -1,12 +1,42 @@
 INSERT INTO items (title, description, img_path, price) VALUES (
-                                                                   'Перчатки ММА BoyBo Stain Black',
-                                                                   'Стильные черные перчатки для ММА от компании BoyBo надежно защищают кисти от травм, имеют идеальную посадку. Изделие изготовлено из прочных, качественных материалов, которые сохраняют аккуратную форму и внешний вид после длительного использования.Для амортизации ударов и защиты кисти от травм использован амортизирующий слой пены. Изделие достаточно легкое, практически не ощущается на руке, а благодаря качественным липучкам отлично фиксируется, не вызывая дискомфорт.Практичный и лаконичный дизайн модели Stain Black универсальный, подойдет всем без исключения.',
+                                                                   'Авто 1',
+                                                                   'Описание 1',
                                                                    'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
                                                                    1990);
 
 INSERT INTO items (title, description, img_path, price) VALUES (
-                                                                   'Перчатки ММА BoyBo Stain Black',
-                                                                   'Стильные черные перчатки для ММА от компании BoyBo надежно защищают кисти от травм, имеют идеальную посадку. Изделие изготовлено из прочных, качественных материалов, которые сохраняют аккуратную форму и внешний вид после длительного использования.Для амортизации ударов и защиты кисти от травм использован амортизирующий слой пены. Изделие достаточно легкое, практически не ощущается на руке, а благодаря качественным липучкам отлично фиксируется, не вызывая дискомфорт.Практичный и лаконичный дизайн модели Stain Black универсальный, подойдет всем без исключения.',
+                                                                   'Авто 2',
+                                                                   'Описание 2',
+                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
+                                                                   1990);
+
+INSERT INTO items (title, description, img_path, price) VALUES (
+                                                                   'Авто 3',
+                                                                   'Описание 3',
+                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
+                                                                   1990);
+
+INSERT INTO items (title, description, img_path, price) VALUES (
+                                                                   'Авто 4',
+                                                                   'Описание 4',
+                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
+                                                                   1990);
+
+INSERT INTO items (title, description, img_path, price) VALUES (
+                                                                   'Авто 5',
+                                                                   'Описание 5',
+                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
+                                                                   1990);
+
+INSERT INTO items (title, description, img_path, price) VALUES (
+                                                                   'Авто 6',
+                                                                   'Описание 6',
+                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
+                                                                   1990);
+
+INSERT INTO items (title, description, img_path, price) VALUES (
+                                                                   'Авто 7',
+                                                                   'Описание 7',
                                                                    'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
                                                                    1990);
 

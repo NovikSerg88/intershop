@@ -1,6 +1,5 @@
 package com.novik.intershop.repository;
 
-import com.novik.intershop.dto.ItemDto;
 import com.novik.intershop.entity.Item;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

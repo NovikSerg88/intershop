@@ -12,14 +12,14 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Controller
-@RequestMapping("/cart/items")
+@RequestMapping("/cart")
 @RequiredArgsConstructor
 public class CartController {
 
     private final CartService cartService;
 
-    @GetMapping
-    public String getCart(Model model) {
+    @GetMapping("/items")
+    public String showCart(Model model) {
 
         List<ItemDto> items = cartService.getCart();
 
@@ -34,7 +34,7 @@ public class CartController {
         return "cart";
     }
 
-    @PostMapping("{id}")
+    @PostMapping("/items/{id}")
     public String changeItemCountInCart(@PathVariable("id") Long id,
                                         @RequestParam String action) {
         cartService.changeItemCountInCart(id, Action.getAction(action));

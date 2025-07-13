@@ -23,11 +23,11 @@ public class MainController {
     private final CartService cartService;
 
     @GetMapping("/items")
-    public String getItems(@RequestParam(required = false) String search,
-                           @RequestParam(defaultValue = "NO") SortType sort,
-                           @RequestParam(defaultValue = "1") Integer pageNumber,
-                           @RequestParam(defaultValue = "10") Integer pageSize,
-                           Model model) {
+    public String showItems(@RequestParam(required = false) String search,
+                            @RequestParam(defaultValue = "NO") SortType sort,
+                            @RequestParam(defaultValue = "1") Integer pageNumber,
+                            @RequestParam(defaultValue = "10") Integer pageSize,
+                            Model model) {
 
         List<ItemDto> items = itemService.findAllItemsPagingAndSorting(search, sort, pageSize, pageNumber);
 
