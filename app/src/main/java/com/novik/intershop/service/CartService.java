@@ -9,11 +9,9 @@ import java.util.Map;
 public interface CartService {
     void changeItemCountInCart(Long id, Action action);
 
-
     List<ItemDto> getCart();
 
     Map<Long, Integer> getCartItemsWithCounts();
 
     void clearCart();
-
 }

@@ -10,7 +10,4 @@ public interface ItemService {
     List<ItemDto> findAllItemsPagingAndSorting(String search, SortType sort, Integer pageSize, Integer pageNumber);
 
     ItemDto getItemById(Long itemId);
-
-    List<ItemDto> findAllItemsById(List<Long> itemIds);
-
 }

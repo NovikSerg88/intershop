@@ -41,14 +41,6 @@ public class ItemServiceImpl implements ItemService {
                 .orElse(null);
     }
 
-    @Override
-    public List<ItemDto> findAllItemsById(List<Long> itemIds) {
-        return itemRepository.findAllByIdIn(itemIds)
-                .stream()
-                .map(itemMapper::toItemDto)
-                .toList();
-    }
-
     private Pageable resolvePageable(SortType sortType, Integer pageSize, Integer pageNumber) {
         return switch (sortType) {
             case NO -> PageRequest.of(pageNumber, pageSize);

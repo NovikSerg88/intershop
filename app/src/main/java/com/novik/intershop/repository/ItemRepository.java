@@ -28,7 +28,5 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
             SET item.imgPath = :imgPath
             WHERE item.id = :itemId
             """)
-    void updateImagePath(@Param("itemId") Long itemId, @Param("imgPath") String imgPath);
-
     List<Item> findAllByIdIn(List<Long> itemId);
 }

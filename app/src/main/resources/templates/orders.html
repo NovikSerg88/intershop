@@ -21,11 +21,11 @@
             </h2>
             <table>
                 <tr th:each="item : ${order.orderItems}">
-                    <td th:text="${item.getTitle()+' ('+item.getCount()+' шт.) '+(item.getPrice()*item.getCount())+' руб.'}"></td>
+                    <td th:text="${item.title+' ('+item.getCount()+' шт.) '+(item.getPrice()*item.getCount())+' руб.'}"></td>
                 </tr>
             </table>
             <p>
-                <b th:text="${'Сумма: '+order.totalSum}+' руб.'"></b>
+                <b th:text="${'Сумма: '+order.totalAmount}+' руб.'"></b>
             </p>
         </td>
     </tr>

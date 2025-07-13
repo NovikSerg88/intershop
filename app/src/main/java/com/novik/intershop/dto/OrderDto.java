@@ -15,5 +15,5 @@ import java.util.List;
 public class OrderDto {
     private Long id;
     private List<ItemDto> orderItems;
-    private BigDecimal totalSum;
+    private BigDecimal totalAmount;
 }

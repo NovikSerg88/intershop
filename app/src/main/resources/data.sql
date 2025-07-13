@@ -1,42 +1,17 @@
 INSERT INTO items (title, description, img_path, price) VALUES (
-                                                                   'Авто 1',
+                                                                   'Товар 1',
                                                                    'Описание 1',
-                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
-                                                                   1990);
+                                                                   'https://smart-lab.ru/uploads/2023/images/20/25/93/2023/05/23/c9029f.jpg',
+                                                                   1000000);
 
 INSERT INTO items (title, description, img_path, price) VALUES (
-                                                                   'Авто 2',
+                                                                   'Товар 2',
                                                                    'Описание 2',
-                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
-                                                                   1990);
+                                                                   'https://avatars.mds.yandex.net/i?id=bcdaa848fd5bd3d9efe013a3bf6130b6f65b6d3b-5284840-images-thumbs&n=13',
+                                                                   2000000);
 
 INSERT INTO items (title, description, img_path, price) VALUES (
-                                                                   'Авто 3',
+                                                                   'Товар 3',
                                                                    'Описание 3',
-                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
-                                                                   1990);
-
-INSERT INTO items (title, description, img_path, price) VALUES (
-                                                                   'Авто 4',
-                                                                   'Описание 4',
-                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
-                                                                   1990);
-
-INSERT INTO items (title, description, img_path, price) VALUES (
-                                                                   'Авто 5',
-                                                                   'Описание 5',
-                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
-                                                                   1990);
-
-INSERT INTO items (title, description, img_path, price) VALUES (
-                                                                   'Авто 6',
-                                                                   'Описание 6',
-                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
-                                                                   1990);
-
-INSERT INTO items (title, description, img_path, price) VALUES (
-                                                                   'Авто 7',
-                                                                   'Описание 7',
-                                                                   'https://s11.auto.drom.ru/photo/v2/qsAfQmqERKS9q-FiXffULAkEtmkLQkrRPmPyrzdHWG8ymqEBkOCPkIljK5EB0LMedZjb56sGRKch6MGO/gen1200.jpg',
-                                                                   1990);
-
+                                                                   'https://avatars.mds.yandex.net/i?id=acd332172c1ceb5bfbba1282c0c573cb_l-5236729-images-thumbs&n=13',
+                                                                   3000000);

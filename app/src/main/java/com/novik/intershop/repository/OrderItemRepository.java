@@ -9,7 +9,6 @@ import java.util.List;
 @Repository
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
-
     <S extends OrderItem> List<S> saveAll(Iterable<S> entities);
 
 }

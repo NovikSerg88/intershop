@@ -6,12 +6,10 @@ import com.novik.intershop.utils.Action;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static java.util.Objects.isNull;
@@ -36,15 +34,18 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public List<ItemDto> getCart() {
-        Map<Long, ItemDto> itemsMap = itemService.findAllItemsById(new ArrayList<>(cart.keySet()))
-                .stream()
-                .collect(Collectors.toMap(ItemDto::getId, Function.identity()));
-
         return cart.entrySet().stream()
                 .map(entry -> {
-                    ItemDto item = itemsMap.get(entry.getKey());
-                    item.setCount(entry.getValue());
-                    return item;
+                    ItemDto item = itemService.getItemById(entry.getKey());
+
+                    return ItemDto.builder()
+                            .id(item.getId())
+                            .title(item.getTitle())
+                            .description(item.getDescription())
+                            .imgPath(item.getImgPath())
+                            .price(item.getPrice())
+                            .count(entry.getValue())
+                            .build();
                 })
                 .collect(Collectors.toList());
     }
