@@ -5,6 +5,7 @@ import com.novik.intershop.exception.NotFoundException;
 import com.novik.intershop.utils.Action;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.List;
@@ -23,13 +24,24 @@ public class CartServiceImpl implements CartService {
     private final ItemService itemService;
 
     @Override
-    public void changeItemCountInCart(Long id, Action action) {
-        switch (action) {
-            case PLUS -> cart.compute(id, (k, v) -> isNull(v) ? 1 : v + 1);
-            case MINUS -> cart.compute(id, (k, v) -> (isNull(v) || v == 0) ? 0 : v - 1);
-            case DELETE -> cart.remove(id);
-            default -> throw new NotFoundException("Действия: " + action + " не существует");
-        }
+    public Mono<Void> changeItemCountInCart(Long id, Action action) {
+        return Mono.fromCallable(() -> {
+                    switch (action) {
+                        case PLUS:
+                            cart.compute(id, (k, v) -> (isNull(v)) ? 1 : v + 1);
+                            break;
+                        case MINUS:
+                            cart.compute(id, (k, v) -> (isNull(v) || v == 0) ? 0 : v - 1);
+                            break;
+                        case DELETE:
+                            cart.remove(id);
+                            break;
+                        default:
+                            throw new NotFoundException("Действия: " + action + " не существует");
+                    }
+                    return true;
+                })
+                .then();
     }
 
     @Override

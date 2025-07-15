@@ -2,12 +2,13 @@ package com.novik.intershop.service;
 
 import com.novik.intershop.dto.ItemDto;
 import com.novik.intershop.utils.Action;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.Map;
 
 public interface CartService {
-    void changeItemCountInCart(Long id, Action action);
+    Mono<Void> changeItemCountInCart(Long id, Action action);
 
     List<ItemDto> getCart();
 

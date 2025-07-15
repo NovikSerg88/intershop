@@ -10,8 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
-import java.util.List;
 
 
 @Controller
@@ -23,27 +24,31 @@ public class MainController {
     private final CartService cartService;
 
     @GetMapping("/items")
-    public String showItems(@RequestParam(required = false) String search,
-                            @RequestParam(defaultValue = "NO") SortType sort,
-                            @RequestParam(defaultValue = "1") Integer pageNumber,
-                            @RequestParam(defaultValue = "10") Integer pageSize,
-                            Model model) {
+    public Mono<String> showItems(@RequestParam(required = false) String search,
+                                  @RequestParam(defaultValue = "NO") SortType sort,
+                                  @RequestParam(defaultValue = "1") Integer pageNumber,
+                                  @RequestParam(defaultValue = "10") Integer pageSize,
+                                  Model model) {
 
-        List<ItemDto> items = itemService.findAllItemsPagingAndSorting(search, sort, pageSize, pageNumber);
+        Flux<ItemDto> items = itemService.findAllItemsPagingAndSorting(search, sort, pageSize, pageNumber);
 
-        model.addAttribute("items", items);
-        model.addAttribute("search", search);
-        model.addAttribute("sort", sort);
-        model.addAttribute("paging", new PagingDto(pageNumber, pageSize, items.size()));
-
-        return "main";
+        return items.collectList()
+                .flatMap(list -> {
+                    model.addAttribute("items", list);
+                    model.addAttribute("search", search);
+                    model.addAttribute("sort", sort);
+                    return items.count();
+                })
+                .map(total -> {
+                    model.addAttribute("paging", new PagingDto(pageNumber, pageSize, total));
+                    return "main";
+                });
     }
 
     @PostMapping("/items/{id}")
-    public String changeItemCountInCart(@PathVariable("id") Long id,
-                                        @RequestParam String action) {
-        cartService.changeItemCountInCart(id, Action.getAction(action));
-
-        return "redirect:/main/items";
+    public Mono<String> changeItemCountInCart(@PathVariable("id") Long id,
+                                              @RequestParam String action) {
+        return cartService.changeItemCountInCart(id, Action.getAction(action))
+                .thenReturn("redirect:/main/items");
     }
 }

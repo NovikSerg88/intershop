@@ -11,7 +11,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
+import java.io.Flushable;
 import java.util.List;
 
 
@@ -24,14 +26,10 @@ public class ItemServiceImpl implements ItemService {
 
 
     @Override
-    public List<ItemDto> findAllItemsPagingAndSorting(String search, SortType sort, Integer pageSize, Integer pageNumber) {
+    public Flux<ItemDto> findAllItemsPagingAndSorting(String search, SortType sort, Integer pageSize, Integer pageNumber) {
         Pageable page = resolvePageable(sort, pageSize, pageNumber - 1);
-        Page<Item> items = itemRepository.searchAllPagingAndSorting(search, page);
-
-        return items.getContent()
-                .stream()
-                .map(itemMapper::toItemDto)
-                .toList();
+        return itemRepository.searchAllPagingAndSorting(search, page)
+                .map(itemMapper::toItemDto);
     }
 
     @Override
