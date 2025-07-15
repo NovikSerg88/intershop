@@ -1,20 +1,16 @@
 package com.novik.intershop.service;
 
 import com.novik.intershop.dto.ItemDto;
-import com.novik.intershop.entity.Item;
 import com.novik.intershop.mapper.ItemMapper;
 import com.novik.intershop.repository.ItemRepository;
 import com.novik.intershop.utils.SortType;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
-
-import java.io.Flushable;
-import java.util.List;
+import reactor.core.publisher.Mono;
 
 
 @Service
@@ -33,10 +29,10 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public ItemDto getItemById(Long itemId) {
+    public Mono<ItemDto> getItemById(Long itemId) {
         return itemRepository.findById(itemId)
                 .map(itemMapper::toItemDto)
-                .orElse(null);
+                .switchIfEmpty(Mono.empty());
     }
 
     private Pageable resolvePageable(SortType sortType, Integer pageSize, Integer pageNumber) {
