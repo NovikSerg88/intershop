@@ -7,23 +7,18 @@ import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import org.springframework.data.repository.query.Param;
 import reactor.core.publisher.Flux;
 
+import java.util.List;
+
 
 public interface ItemRepository extends R2dbcRepository<Item, Long> {
 
     @Query("""
             SELECT * FROM items
-            WHERE :search IS NULL
-            OR title ILIKE CONCAT('%', :search, '%')
-            OR description ILIKE CONCAT('%', :search, '%')
-            ORDER BY 
-            CASE WHEN :#{#pageable.sort.sorted} THEN 
-                CASE 
-                    WHEN :#{#pageable.sort.orderFor('title')} IS NOT NULL THEN title
-                    WHEN :#{#pageable.sort.orderFor('price')} IS NOT NULL THEN price::text
-                END
-            END
-            LIMIT :#{#pageable.pageSize} OFFSET :#{#pageable.offset}
+            WHERE (:search IS NULL OR title ILIKE '%' || :search || '%' OR description ILIKE '%' || :search || '%')
+            ORDER BY :sortColumn
+            LIMIT :pageSize OFFSET :offset
             """)
-    Flux<Item> searchAllPagingAndSorting(@Param("search") String search,
-                                         @Param("pageable") Pageable pageable);
+    Flux<Item> searchAllPagingAndSorting(@Param("search") String search, @Param("sortColumn") String sortColumn, @Param("pageSize") Integer pageSize, @Param("offset") Integer offset);
+
+    Flux<Item> findAllByIdIn(List<Long> itemIds);
 }

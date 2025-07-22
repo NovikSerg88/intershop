@@ -1,16 +1,18 @@
 package com.novik.intershop.entity;
 
-import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
+import reactor.core.publisher.Flux;
 
 import java.math.BigDecimal;
-import java.util.List;
 
-@Table(name = "orders")
-@Entity
+@Table("orders")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,12 +20,11 @@ import java.util.List;
 public class Order {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<OrderItem> orderItems;
+    @Transient
+    private Flux<OrderItem> orderItems;
 
-    @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
+    @Column("total_amount")
     private BigDecimal totalAmount;
 }

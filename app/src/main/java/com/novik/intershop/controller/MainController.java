@@ -7,9 +7,11 @@ import com.novik.intershop.service.ItemService;
 import com.novik.intershop.utils.Action;
 import com.novik.intershop.utils.SortType;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -17,6 +19,7 @@ import reactor.core.publisher.Mono;
 @Controller
 @RequestMapping("/main")
 @RequiredArgsConstructor
+@Slf4j
 public class MainController {
 
     private final ItemService itemService;
@@ -46,8 +49,22 @@ public class MainController {
 
     @PostMapping("/items/{id}")
     public Mono<String> changeItemCountInCart(@PathVariable("id") Long id,
-                                              @RequestParam String action) {
-        return cartService.changeItemCountInCart(id, Action.getAction(action))
-                .thenReturn("redirect:/main/items");
+                                              ServerWebExchange exchange) {
+        return exchange.getFormData()
+                .flatMap(formData -> {
+                    String action = formData.getFirst("action");
+
+                    if (action == null || action.isEmpty()) {
+                        return Mono.error(new IllegalArgumentException("Parameter 'action' is required"));
+                    }
+
+                    try {
+                        Action actionType = Action.getAction(action);
+                        return cartService.changeItemCountInCart(id, actionType)
+                                .thenReturn("redirect:/main/items");
+                    } catch (IllegalArgumentException e) {
+                        return Mono.error(e);
+                    }
+                });
     }
 }

@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 
@@ -31,9 +32,16 @@ public class ItemController {
     @PostMapping("/{id}")
     public Mono<String> changeItemCountInCart(
             @PathVariable("id") Long itemId,
-            @RequestParam String action) {
+            ServerWebExchange exchange) {
 
-        return cartService.changeItemCountInCart(itemId, Action.getAction(action))
-                .thenReturn("redirect:/items/" + itemId);
+        return exchange.getFormData()
+                .flatMap(formData -> {
+                    String action = formData.getFirst("action");
+                    if (action == null || action.isEmpty()) {
+                        return Mono.error(new IllegalArgumentException("Action parameter is required"));
+                    }
+                    return cartService.changeItemCountInCart(itemId, Action.getAction(action))
+                            .thenReturn("redirect:/items/" + itemId);
+                });
     }
 }
