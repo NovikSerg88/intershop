@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@RequiredArgsConstructor
 public class Item {
 
     @Id
@@ -29,4 +30,5 @@ public class Item {
 
     @Column("price")
     private BigDecimal price;
+
 }

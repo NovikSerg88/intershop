@@ -43,7 +43,7 @@ public class ItemServiceImpl implements ItemService {
                 .switchIfEmpty(Mono.empty());
     }
 
-    private Pageable resolvePageable(SortType sortType, Integer pageSize, Integer pageNumber) {
+    Pageable resolvePageable(SortType sortType, Integer pageSize, Integer pageNumber) {
         return switch (sortType) {
             case NO -> PageRequest.of(pageNumber, pageSize);
             case ALPHA -> PageRequest.of(pageNumber, pageSize, Sort.by(Sort.Direction.ASC, "title"));
@@ -58,7 +58,7 @@ public class ItemServiceImpl implements ItemService {
                 .map(itemMapper::toItemDto);
     }
 
-    private String resolveSortColumn(SortType sortType) {
+    String resolveSortColumn(SortType sortType) {
         return switch (sortType) {
             case NO -> "id";
             case ALPHA -> "title";
