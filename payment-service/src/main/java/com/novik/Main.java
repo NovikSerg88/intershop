@@ -1,4 +1,4 @@
-package ru.novik;
+package com.novik;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -1,9 +1,9 @@
-package ru.novik.controller;
+package com.novik.controller;
 
+import com.novik.service.PayService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
-import ru.novik.service.PayService;
 
 import java.math.BigDecimal;
 

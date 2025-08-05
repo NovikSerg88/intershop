@@ -1,4 +1,4 @@
-package ru.novik.service;
+package com.novik.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -12,7 +12,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @Slf4j
 public class PayService {
 
-    private BigDecimal BALANCE = BigDecimal.valueOf(ThreadLocalRandom.current().nextDouble(3000, 10_000))
+    private BigDecimal BALANCE = BigDecimal.valueOf(ThreadLocalRandom.current().nextDouble(0, 1_000_000))
             .setScale(2, RoundingMode.HALF_EVEN);
 
     public Mono<BigDecimal> getBalance() {

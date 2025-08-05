@@ -3,6 +3,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.4'
     id 'org.openapi.generator' version '7.12.0'
     id 'java'
+    id 'application'
 }
 
 
@@ -17,6 +18,13 @@ ext {
 bootJar {
     archiveBaseName = 'payment-service'
     archiveVersion = ''
+    manifest {
+        attributes 'Main-Class': 'com.novik.Main'
+    }
+}
+
+application {
+    mainClass = 'com.novik.Main' // или ваш реальный package
 }
 
 dependencies {
@@ -25,10 +33,10 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
     //========== Database ==========
-    implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
-    implementation "org.postgresql:r2dbc-postgresql:${postgresR2dbcVersion}"
-    implementation 'org.liquibase:liquibase-core'
-    implementation "org.postgresql:postgresql:${postgresVersion}"
+//    implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
+//    implementation "org.postgresql:r2dbc-postgresql:${postgresR2dbcVersion}"
+//    implementation 'org.liquibase:liquibase-core'
+//    implementation "org.postgresql:postgresql:${postgresVersion}"
 
     //========== Mapper ==========
     implementation "org.mapstruct:mapstruct:${mapstructVersion}"
@@ -41,13 +49,13 @@ dependencies {
     annotationProcessor 'org.projectlombok:lombok'
 
     //========== Test ==========
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
-    testImplementation 'org.testcontainers:postgresql'
-    testImplementation 'org.testcontainers:r2dbc'
-    testImplementation 'org.testcontainers:junit-jupiter'
-    testImplementation 'io.projectreactor:reactor-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+//    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+//    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+//    testImplementation 'org.testcontainers:postgresql'
+//    testImplementation 'org.testcontainers:r2dbc'
+//    testImplementation 'org.testcontainers:junit-jupiter'
+//    testImplementation 'io.projectreactor:reactor-test'
+//    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 openApiGenerate {
@@ -55,9 +63,9 @@ openApiGenerate {
     inputSpec.set("$projectDir/../open-api/api-spec.yml")
     outputDir.set("$projectDir/")
     ignoreFileOverride.set("$projectDir/../open-api/.openapi-generator-java-sources.ignore")
-    apiPackage.set("com.novik.intershop.controller")
-    modelPackage.set("com.novik.intershop.dto")
-    invokerPackage.set("com.novik.intershop")
+    apiPackage.set("com.novik.controller")
+    modelPackage.set("com.novik.dto")
+    invokerPackage.set("com.novik")
     additionalProperties.set([
             skipReadme             : "true",
             skipPom                : "true"

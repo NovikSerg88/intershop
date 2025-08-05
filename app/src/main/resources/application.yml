@@ -1,3 +1,6 @@
+server:
+  port: 8080
+
 spring:
   application:
     name: app
@@ -20,9 +23,13 @@ spring:
       ddl-auto: none
     show-sql: true
 
-#logging:
- # level:
-  #  org.springframework.web:
-   # com.novik.intershop:
+    #logging:
+    # level:
+    #  org.springframework.web:
+    # com.novik.intershop:
+
+pay:
+  service:
+    base-url: http://localhost:8081
 
 

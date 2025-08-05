@@ -9,6 +9,7 @@ import com.novik.intershop.mapper.OrderMapper;
 import com.novik.intershop.repository.OrderItemRepository;
 import com.novik.intershop.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional
+@Slf4j
 public class OrderServiceImpl implements OrderService {
 
     private final OrderMapper orderMapper;
@@ -31,59 +33,77 @@ public class OrderServiceImpl implements OrderService {
     private final ItemService itemService;
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
+    private final PaymentService paymentService;
 
     @Override
     @Transactional
     public Mono<Long> createOrderFromCart() {
         return cartService.getCartItemsWithCounts()
+                .doOnNext(items -> log.info("Cart items: {}", items))
                 .filter(cartItems -> !cartItems.isEmpty())
+                .switchIfEmpty(Mono.error(new NotFoundException("Cannot create order from empty cart")))
                 .flatMap(cartItems -> {
+                    log.info("Processing cart with {} items", cartItems.size());
                     List<Mono<ItemDto>> itemDtoMonos = cartItems.keySet().stream()
                             .map(itemService::getItemById)
                             .collect(Collectors.toList());
 
-                    Mono<List<ItemDto>> itemsListMono = Flux.merge(itemDtoMonos)
-                            .collectList();
+                    return Flux.merge(itemDtoMonos)
+                            .collectList()
+                            .flatMap(itemDtos -> {
+                                Map<Long, ItemDto> itemsMap = itemDtos.stream()
+                                        .collect(Collectors.toMap(ItemDto::getId, dto -> dto));
 
-                    return itemsListMono.flatMap(itemDtos -> {
-                        Map<Long, ItemDto> itemsMap = itemDtos.stream()
-                                .collect(Collectors.toMap(ItemDto::getId, dto -> dto));
+                                BigDecimal totalAmount = cartItems.entrySet().stream()
+                                        .map(entry -> {
+                                            ItemDto item = itemsMap.get(entry.getKey());
+                                            return item.getPrice().multiply(BigDecimal.valueOf(entry.getValue()));
+                                        })
+                                        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-                        BigDecimal totalAmount = cartItems.entrySet().stream()
-                                .map(entry -> {
-                                    ItemDto item = itemsMap.get(entry.getKey());
-                                    return item.getPrice().multiply(BigDecimal.valueOf(entry.getValue()));
-                                })
-                                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                                return paymentService.checkBalance()
+                                        .flatMap(balance -> {
+                                            if (balance.compareTo(totalAmount) < 0) {
+                                                return Mono.error(new NotFoundException("Insufficient funds"));
+                                            }
 
-                        Order order = new Order();
-                        order.setTotalAmount(totalAmount);
+                                            return paymentService.pay(totalAmount)
+                                                    .flatMap(paymentSuccess -> {
+                                                        if (!paymentSuccess) {
+                                                            return Mono.error(new NotFoundException("Payment processing failed"));
+                                                        }
 
-                        return orderRepository.save(order)
-                                .flatMap(savedOrder -> {
-                                    Long orderId = savedOrder.getId();
+                                                        Order order = new Order();
+                                                        order.setTotalAmount(totalAmount);
 
-                                    List<OrderItem> orderItems = cartItems.entrySet().stream()
-                                            .map(entry -> {
-                                                ItemDto item = itemsMap.get(entry.getKey());
-                                                OrderItem orderItem = new OrderItem();
-                                                orderItem.setOrderId(orderId);
-                                                orderItem.setItemId(item.getId());
-                                                orderItem.setTitle(item.getTitle());
-                                                orderItem.setDescription(item.getDescription());
-                                                orderItem.setImgPath(item.getImgPath());
-                                                orderItem.setQuantity(entry.getValue());
-                                                orderItem.setPriceAtOrder(item.getPrice());
-                                                return orderItem;
-                                            })
-                                            .collect(Collectors.toList());
+                                                        return orderRepository.save(order)
+                                                                .flatMap(savedOrder -> {
+                                                                    Long orderId = savedOrder.getId();
 
-                                    return orderItemRepository.saveAll(orderItems)
-                                            .then(cartService.clearCart())
-                                            .thenReturn(orderId);
-                                });
-                    });
-                });
+                                                                    List<OrderItem> orderItems = cartItems.entrySet().stream()
+                                                                            .map(entry -> {
+                                                                                ItemDto item = itemsMap.get(entry.getKey());
+                                                                                OrderItem orderItem = new OrderItem();
+                                                                                orderItem.setOrderId(orderId);
+                                                                                orderItem.setItemId(item.getId());
+                                                                                orderItem.setTitle(item.getTitle());
+                                                                                orderItem.setDescription(item.getDescription());
+                                                                                orderItem.setImgPath(item.getImgPath());
+                                                                                orderItem.setQuantity(entry.getValue());
+                                                                                orderItem.setPriceAtOrder(item.getPrice());
+                                                                                return orderItem;
+                                                                            })
+                                                                            .collect(Collectors.toList());
+
+                                                                    return orderItemRepository.saveAll(orderItems)
+                                                                            .then(cartService.clearCart())
+                                                                            .thenReturn(orderId);
+                                                                });
+                                                    });
+                                        });
+                            });
+                })
+                .doOnError(e -> log.error("Order creation failed", e));
     }
 
     @Override
