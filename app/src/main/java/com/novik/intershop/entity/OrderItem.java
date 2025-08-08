@@ -1,12 +1,13 @@
 package com.novik.intershop.entity;
 
-import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
 import java.math.BigDecimal;
 
-@Table(name = "orders_items")
-@Entity
+@Table("orders_items")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -15,18 +16,22 @@ import java.math.BigDecimal;
 public class OrderItem {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id")
-    private Order order;
+    @Column("order_id")
+    private Long orderId;
 
+    @Column("item_id")
     private Long itemId;
+
     private String title;
     private String description;
+
+    @Column("img_path")
     private String imgPath;
-    private int quantity;
-    @Column(name = "price_at_order", nullable = false, precision = 10, scale = 2)
+
+    private Integer quantity;
+
+    @Column("price_at_order")
     private BigDecimal priceAtOrder;
 }

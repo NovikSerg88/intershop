@@ -1,86 +1,116 @@
 package com.novik.intershop.controller;
 
-import com.novik.intershop.service.CartService;
-import com.novik.intershop.service.ItemService;
+import com.novik.intershop.BaseIntegrationTest;
+import com.novik.intershop.entity.Item;
+import com.novik.intershop.repository.ItemRepository;
+import com.novik.intershop.utils.Action;
 import com.novik.intershop.utils.SortType;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.MultipartBodyBuilder;
+import org.springframework.web.reactive.function.BodyInserters;
 
-import java.util.Collections;
+import java.math.BigDecimal;
 
-import static org.hamcrest.Matchers.hasProperty;
-import static org.hamcrest.Matchers.is;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-@WebMvcTest(MainController.class)
-public class MainControllerTest {
+
+public class MainControllerTest extends BaseIntegrationTest {
 
     @Autowired
-    private MockMvc mockMvc;
+    private ItemRepository itemRepository;
 
-    @MockitoBean
-    private ItemService itemService;
+    private Item item1, item2, item3;
 
-    @MockitoBean
-    private CartService cartService;
+    @BeforeEach
+    public void setUp() {
+        item1 = itemRepository.save(new Item(1L, "item1", "description", "img", new BigDecimal(1000)))
+                .block();
 
-    @Test
-    void showItems_shouldReturnMainViewWithAttributes() throws Exception {
-        when(itemService.findAllItemsPagingAndSorting(anyString(), any(), anyInt(), anyInt()))
-                .thenReturn(Collections.emptyList());
+        item2 = itemRepository.save(new Item(2L, "item2", "description", "img", new BigDecimal(2000)))
+                .block();
 
-        mockMvc.perform(get("/main/items")
-                        .param("search", "test")
-                        .param("sort", "NO")
-                        .param("pageNumber", "1")
-                        .param("pageSize", "10"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("main"))
-                .andExpect(model().attributeExists("items"))
-                .andExpect(model().attributeExists("search"))
-                .andExpect(model().attributeExists("sort"))
-                .andExpect(model().attributeExists("paging"));
+        item3 = itemRepository.save(new Item(3L, "thing", "description", "img", new BigDecimal(3000)))
+                .block();
     }
 
     @Test
-    void showItems_shouldUseDefaultParameters() throws Exception {
-        when(itemService.findAllItemsPagingAndSorting(isNull(), eq(SortType.NO), anyInt(), anyInt()))
-                .thenReturn(Collections.emptyList());
-
-        mockMvc.perform(get("/main/items"))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("search", (Object) null))
-                .andExpect(model().attribute("sort", SortType.NO))
-                .andExpect(model().attribute("paging", hasProperty("pageNumber", is(1))));
+    void showItems_shouldReturnItemsWithPagingAndSorting() {
+        webTestClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/main/items")
+                        .queryParam("search", "item")
+                        .queryParam("sort", SortType.NO.name())
+                        .queryParam("pageSize", 10)
+                        .queryParam("pageNumber", 1)
+                        .build())
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().contentType(MediaType.TEXT_HTML)
+                .expectBody(String.class)
+                .consumeWith(response -> {
+                    String body = response.getResponseBody();
+                    assertNotNull(body);
+                    assertTrue(body.contains("item1"));
+                    assertTrue(body.contains("item2"));
+                    assertFalse(body.contains("thing"));
+                });
     }
 
     @Test
-    void changeItemCountInCart_shouldRedirectToMainItems() throws Exception {
-        Long itemId = 1L;
-        String action = "plus";
-
-        mockMvc.perform(post("/main/items/{id}", itemId)
-                        .param("action", action))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main/items"));
+    void showItems_withDefaultParameters_shouldReturnFirstPage() {
+        webTestClient.get()
+                .uri("/main/items")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().contentType(MediaType.TEXT_HTML)
+                .expectBody(String.class)
+                .consumeWith(response -> {
+                    String body = response.getResponseBody();
+                    assertNotNull(body);
+                    assertTrue(body.contains("item1"));
+                    assertTrue(body.contains("item2"));
+                    assertTrue(body.contains("thing"));
+                });
     }
 
     @Test
-    void changeItemCountInCart_shouldCallCartService() throws Exception {
-        Long itemId = 1L;
-        String action = "minus";
+    void changeItemCountInCart_withPlusAction_shouldRedirect() {
+        MultipartBodyBuilder bodyBuilder = new MultipartBodyBuilder();
+        bodyBuilder.part("action", Action.PLUS.name(), MediaType.TEXT_PLAIN);
 
-        mockMvc.perform(post("/main/items/{id}", itemId)
-                .param("action", action));
+        webTestClient.post()
+                .uri("/main/items/{id}", item1.getId())
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(bodyBuilder.build()))
+                .exchange()
+                .expectStatus().is3xxRedirection()
+                .expectHeader().location("/main/items");
+    }
 
-        verify(cartService).changeItemCountInCart(eq(itemId), any());
+    @Test
+    void changeItemCountInCart_withInvalidAction_shouldReturnError() {
+        MultipartBodyBuilder bodyBuilder = new MultipartBodyBuilder();
+        bodyBuilder.part("action", "INVALID_ACTION", MediaType.TEXT_PLAIN);
+
+        webTestClient.post()
+                .uri("/main/items/{id}", item1.getId())
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(bodyBuilder.build()))
+                .exchange()
+                .expectStatus().is4xxClientError();
+    }
+
+    @Test
+    void changeItemCountInCart_withoutAction_shouldReturnError() {
+        MultipartBodyBuilder bodyBuilder = new MultipartBodyBuilder();
+
+        webTestClient.post()
+                .uri("/main/items/{id}", item1.getId())
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(bodyBuilder.build()))
+                .exchange()
+                .expectStatus().is4xxClientError();
     }
 }

@@ -1,13 +1,13 @@
 package com.novik.intershop.controller;
 
-import com.novik.intershop.dto.OrderDto;
+import com.novik.intershop.exception.NotFoundException;
 import com.novik.intershop.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
 
-import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -16,27 +16,31 @@ public class OrderController {
     private final OrderService orderService;
 
     @GetMapping("/orders")
-    public String showAllOrders(Model model) {
-        List<OrderDto> orders = orderService.findOrders();
-        model.addAttribute("orders", orders);
-        return "orders";
+    public Mono<String> showAllOrders(Model model) {
+        return orderService.findOrders()
+                .collectList()
+                .doOnNext(orders -> model.addAttribute("orders", orders))
+                .thenReturn("orders");
     }
 
     @GetMapping("/orders/{id}")
-    public String showOrderDetails(
+    public Mono<String> showOrderDetails(
             @PathVariable Long id,
             @RequestParam(required = false) Boolean newOrder,
             Model model
     ) {
-        OrderDto order = orderService.findOrderById(id);
-        model.addAttribute("order", order);
-        model.addAttribute("newOrder", newOrder != null && newOrder);
-        return "order";
+        return orderService.findOrderById(id)
+                .flatMap(order -> {
+                    model.addAttribute("order", order);
+                    model.addAttribute("newOrder", Boolean.TRUE.equals(newOrder));
+                    return Mono.just("order");
+                })
+                .switchIfEmpty(Mono.error(new NotFoundException("Order not found")));
     }
 
     @PostMapping("/buy")
-    public String buy() {
-        Long orderId = orderService.createOrderFromCart();
-        return "redirect:/orders/" + orderId + "?newOrder=true";
+    public Mono<String> buy() {
+        return orderService.createOrderFromCart()
+                .flatMap(orderId -> Mono.just("redirect:/orders/" + orderId + "?newOrder=true"));
     }
 }

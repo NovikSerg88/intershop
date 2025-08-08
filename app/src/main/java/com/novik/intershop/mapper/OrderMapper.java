@@ -13,21 +13,15 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface OrderMapper {
 
-    @Mapping(target = "orderItems", source = "orderItems", qualifiedByName = "orderItemsToItemDtos")
-    OrderDto toDto(Order order);
 
-    @Named("orderItemsToItemDtos")
-    default List<ItemDto> orderItemsToItemDtos(List<OrderItem> orderItems) {
-        return orderItems.stream()
-                .map(this::orderItemToItemDto)
-                .toList();
-    }
+    @Mapping(target = "orderItems", source = "orderItems")
+    OrderDto toDto(Order order, List<ItemDto> orderItems);
 
-    @Mapping(target = "id", source = "itemId")
-    @Mapping(target = "title", source = "title")
-    @Mapping(target = "description", source = "description")
-    @Mapping(target = "imgPath", source = "imgPath")
-    @Mapping(target = "price", source = "priceAtOrder")
-    @Mapping(target = "count", source = "quantity")
-    ItemDto orderItemToItemDto(OrderItem orderItem);
+    @Mapping(target = "id", source = "itemDto.id")
+    @Mapping(target = "title", source = "itemDto.title")
+    @Mapping(target = "description", source = "itemDto.description")
+    @Mapping(target = "imgPath", source = "itemDto.imgPath")
+    @Mapping(target = "price", source = "itemDto.price")
+    @Mapping(target = "count", source = "orderItem.quantity")
+    ItemDto orderItemToItemDto(OrderItem orderItem, ItemDto itemDto);
 }

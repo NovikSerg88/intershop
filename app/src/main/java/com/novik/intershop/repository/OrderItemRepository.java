@@ -1,14 +1,21 @@
 package com.novik.intershop.repository;
 
 import com.novik.intershop.entity.OrderItem;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.r2dbc.repository.Query;
+import org.springframework.data.r2dbc.repository.R2dbcRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
-import java.util.List;
 
 @Repository
-public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
+public interface OrderItemRepository extends R2dbcRepository<OrderItem, Long> {
 
-    <S extends OrderItem> List<S> saveAll(Iterable<S> entities);
+    Flux<OrderItem> findByOrderId(Long orderId);
 
+    @Query("SELECT * FROM order_items WHERE order_id = :orderId")
+    Flux<OrderItem> findByOrderIdCustom(@Param("orderId") Long orderId);
+
+    Mono<Long> countByOrderId(Long orderId);
 }

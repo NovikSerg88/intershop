@@ -1,24 +1,35 @@
+server:
+  port: 8080
+
 spring:
   application:
     name: app
 
-  datasource:
-    url: jdbc:postgresql://localhost:5432/intershopdb
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/intershopdb
     username: postgres
     password: iamroot
-    driver-class-name: org.postgresql.Driver
-
   liquibase:
     enabled: true
-    change-log: classpath:db/changelog/db.changelog-master.yaml
-    drop-first: true
-  jpa:
-    hibernate:
-      jakarta.persistence.schema-generation.database.action: none
-      ddl-auto: none
-    show-sql: true
+    url: jdbc:postgresql://localhost:5432/intershopdb
+    user: postgres
+    password: iamroot
   sql:
     init:
-      mode: always
-      encoding: utf-8
+      mode: never
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+    #logging:
+    # level:
+    #  org.springframework.web:
+    # com.novik.intershop:
+
+pay:
+  service:
+    base-url: http://localhost:8081
+
 

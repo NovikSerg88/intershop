@@ -1,14 +1,14 @@
 package com.novik.intershop.service;
 
 import com.novik.intershop.dto.OrderDto;
-
-import java.util.List;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 public interface OrderService {
 
-    List<OrderDto> findOrders();
+    Flux<OrderDto> findOrders();
 
-    OrderDto findOrderById(Long id);
+    Mono<OrderDto> findOrderById(Long id);
 
-    Long createOrderFromCart();
+    Mono<Long> createOrderFromCart();
 }

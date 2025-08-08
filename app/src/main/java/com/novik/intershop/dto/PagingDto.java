@@ -8,7 +8,7 @@ import lombok.Getter;
 public class PagingDto {
     private Integer pageNumber;
     private Integer pageSize;
-    private Integer totalSize;
+    private Long totalSize;
 
     public Boolean hasNext() {
         return (pageNumber - 1) * pageSize < totalSize;

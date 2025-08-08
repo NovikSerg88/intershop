@@ -1,18 +1,20 @@
 package com.novik.intershop.service;
 
 import com.novik.intershop.dto.ItemDto;
-import com.novik.intershop.entity.Item;
 import com.novik.intershop.mapper.ItemMapper;
 import com.novik.intershop.repository.ItemRepository;
 import com.novik.intershop.utils.SortType;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
+
+import static com.novik.intershop.utils.SortType.*;
 
 
 @Service
@@ -24,28 +26,43 @@ public class ItemServiceImpl implements ItemService {
 
 
     @Override
-    public List<ItemDto> findAllItemsPagingAndSorting(String search, SortType sort, Integer pageSize, Integer pageNumber) {
-        Pageable page = resolvePageable(sort, pageSize, pageNumber - 1);
-        Page<Item> items = itemRepository.searchAllPagingAndSorting(search, page);
+    public Flux<ItemDto> findAllItemsPagingAndSorting(String search, SortType sortType, Integer pageSize, Integer pageNumber) {
 
-        return items.getContent()
-                .stream()
-                .map(itemMapper::toItemDto)
-                .toList();
+        int offset = Math.max(0, (pageNumber - 1) * pageSize);
+        String sortColumn = resolveSortColumn(sortType);
+
+        return itemRepository
+                .searchAllPagingAndSorting(search, sortColumn, pageSize, offset)
+                .map(itemMapper::toItemDto);
     }
 
     @Override
-    public ItemDto getItemById(Long itemId) {
+    public Mono<ItemDto> getItemById(Long itemId) {
         return itemRepository.findById(itemId)
                 .map(itemMapper::toItemDto)
-                .orElse(null);
+                .switchIfEmpty(Mono.empty());
     }
 
-    private Pageable resolvePageable(SortType sortType, Integer pageSize, Integer pageNumber) {
+    Pageable resolvePageable(SortType sortType, Integer pageSize, Integer pageNumber) {
         return switch (sortType) {
             case NO -> PageRequest.of(pageNumber, pageSize);
             case ALPHA -> PageRequest.of(pageNumber, pageSize, Sort.by(Sort.Direction.ASC, "title"));
             case PRICE -> PageRequest.of(pageNumber, pageSize, Sort.by(Sort.Direction.ASC, "price"));
+        };
+    }
+
+    @Override
+    public Flux<ItemDto> findAllItemsByIds(List<Long> itemIds) {
+
+        return itemRepository.findAllByIdIn(itemIds)
+                .map(itemMapper::toItemDto);
+    }
+
+    String resolveSortColumn(SortType sortType) {
+        return switch (sortType) {
+            case NO -> "id";
+            case ALPHA -> "title";
+            case PRICE -> "price";
         };
     }
 }

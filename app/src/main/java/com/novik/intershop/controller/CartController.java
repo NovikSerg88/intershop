@@ -7,9 +7,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Controller
 @RequestMapping("/cart")
@@ -19,26 +21,39 @@ public class CartController {
     private final CartService cartService;
 
     @GetMapping("/items")
-    public String showCart(Model model) {
+    public Mono<String> showCart(Model model) {
 
-        List<ItemDto> items = cartService.getCart();
+        Flux<ItemDto> items = cartService.getCart();
 
-        BigDecimal total = items.stream()
-                .map(itemDto -> itemDto.getPrice().multiply(new BigDecimal(itemDto.getCount())))
+        Mono<BigDecimal> total = items
+                .map(item -> item.getPrice().multiply(new BigDecimal(item.getCount())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        model.addAttribute("items", items);
-        model.addAttribute("total", total);
-        model.addAttribute("empty", items.isEmpty());
+        Mono<Boolean> isEmptyCart = items
+                .hasElements()
+                .map(hasElement -> !hasElement);
 
-        return "cart";
+        return total.zipWith(isEmptyCart, (t, e) -> {
+            model.addAttribute("items", items);
+            model.addAttribute("total", t);
+            model.addAttribute("empty", e);
+            return "cart";
+        });
     }
 
     @PostMapping("/items/{id}")
-    public String changeItemCountInCart(@PathVariable("id") Long id,
-                                        @RequestParam String action) {
-        cartService.changeItemCountInCart(id, Action.getAction(action));
+    public Mono<String> changeItemCountInCart(
+            @PathVariable("id") Long id,
+            ServerWebExchange exchange) {
 
-        return "redirect:/cart/items";
+        return exchange.getFormData()
+                .flatMap(formData -> {
+                    String action = formData.getFirst("action");
+                    if (action == null) {
+                        return Mono.error(new IllegalArgumentException("Action parameter is required"));
+                    }
+                    return cartService.changeItemCountInCart(id, Action.getAction(action))
+                            .thenReturn("redirect:/cart/items");
+                });
     }
 }
