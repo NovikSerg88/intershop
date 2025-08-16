@@ -1,21 +1,17 @@
 plugins {
     id 'java'
-    id 'jacoco'
-    id 'checkstyle'
-    id 'org.springframework.boot' version '3.5.0'
+    id 'org.springframework.boot' version '3.5.4'
     id 'io.spring.dependency-management' version '1.1.7'
-    id 'com.gorylenko.gradle-git-properties' version '2.4.2'
 }
 
-group = 'ru.yandex.practicum'
-version = '1.0.0-SNAPSHOT'
+group = 'com.novik'
+version = '0.0.1-SNAPSHOT'
+description = 'app'
 
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
     }
-    compileJava.options.encoding = 'UTF-8'
-    compileTestJava.options.encoding = 'UTF-8'
 }
 
 configurations {
@@ -24,17 +20,16 @@ configurations {
     }
 }
 
+repositories {
+    mavenCentral()
+}
+
 springBoot {
     buildInfo()
 }
 
 bootJar {
     launchScript()
-}
-
-repositories {
-    mavenLocal()
-    mavenCentral()
 }
 
 dependencies {
@@ -67,6 +62,10 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation 'org.springframework.boot:spring-boot-starter-cache'
+
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.security:spring-security-crypto")
+    implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
 }
 
 tasks.named('test') {
@@ -78,58 +77,4 @@ tasks.named('test') {
     }
 }
 
-checkstyle {
-    configDirectory.set(file("$rootProject.projectDir/checkstyle"))
-}
 
-jacoco {
-    toolVersion = '0.8.12'
-}
-
-def jacocoExclusions = [
-        'ru/yandex/**/controller/**',
-        'ru/yandex/**/service/**',
-        'ru.yandex.practicum.intershop.dto.OrderDto',
-        'ru.yandex.practicum.intershop.exception.NotFoundException',
-        'ru.yandex.practicum.intershop.mapper.ItemMapperImpl'
-]
-
-jacocoTestCoverageVerification {
-    violationRules {
-        rule {
-            element = 'CLASS'
-            excludes = jacocoExclusions.stream().map { it.replace('/', '.') }.collect()
-            limit {
-                counter = 'INSTRUCTION'
-                minimum = 0.3
-            }
-            limit {
-                counter = 'METHOD'
-                minimum = 0.3
-            }
-            limit {
-                counter = 'BRANCH'
-                minimum = 0.3
-            }
-        }
-    }
-}
-
-jacocoTestReport {
-    dependsOn test
-    reports {
-        xml.required = false
-        csv.required = false
-    }
-    afterEvaluate {
-        classDirectories.setFrom(files(classDirectories.files.collect {
-            fileTree(dir: it, exclude: jacocoExclusions)
-        }))
-    }
-}
-
-check.dependsOn jacocoTestCoverageVerification
-
-wrapper {
-    gradleVersion = '8.14'
-}

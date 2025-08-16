@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-admin-user
+      author: novik
+      runAlways: true
+      changes:
+        - sql:
+            sql: "TRUNCATE TABLE users RESTART IDENTITY CASCADE;"
+        - sql:
+            sql: |
+              INSERT INTO users (username, password, roles)
+              VALUES ('admin', '{noop}admin', 'ADMIN');

@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8085
 
 spring:
   application:
@@ -18,6 +18,21 @@ spring:
     init:
       mode: never
 
+  security:
+    oauth2:
+      client:
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8080/realms/intershop
+        registration:
+          app-client:
+            provider: keycloak
+            authorizationGrantType: client_credentials
+            client-id: app-client
+            client-secret: 3wD1QJ9AgNA6iwJ0oWSqFplDd1C0nQew
+            scope: profile
+            clientAuthenticationMethod: client_secret_post
+
   jpa:
     hibernate:
       ddl-auto: none
@@ -31,5 +46,4 @@ spring:
 pay:
   service:
     base-url: http://localhost:8081
-
 

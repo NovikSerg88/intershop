@@ -1,7 +1,6 @@
 package com.novik.intershop.service;
 
 import com.novik.intershop.dto.ItemDto;
-import com.novik.intershop.exception.NotFoundException;
 import com.novik.intershop.utils.Action;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +10,6 @@ import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static java.util.Objects.isNull;
 
@@ -20,58 +18,62 @@ import static java.util.Objects.isNull;
 @Slf4j
 public class CartServiceImpl implements CartService {
 
-    private final Map<Long, Integer> cart = new ConcurrentHashMap<>();
-
     private final ItemService itemService;
+    private final SecurityService securityService;
+
+    private final Map<Long, Map<Long, Integer>> cart = new HashMap<>();
 
     @Override
     public Mono<Void> changeItemCountInCart(Long id, Action action) {
         log.info("Изменение корзины: id={}, action={}", id, action);
-        return Mono.fromCallable(() -> {
+        return securityService.getCurrentUserId().flatMap(
+                userId -> {
+                    Map<Long, Integer> userCart = cart.computeIfAbsent(userId, k -> new HashMap<>());
+
                     switch (action) {
-                        case PLUS:
-                            cart.compute(id, (k, v) -> (isNull(v)) ? 1 : v + 1);
-                            break;
-                        case MINUS:
-                            cart.compute(id, (k, v) -> (isNull(v) || v == 0) ? 0 : v - 1);
-                            break;
-                        case DELETE:
-                            cart.remove(id);
-                            break;
-                        default:
-                            throw new NotFoundException("Действия: " + action + " не существует");
+                        case PLUS -> userCart.compute(id, (k, v) -> isNull(v) ? 1 : v + 1);
+                        case MINUS -> userCart.compute(id, (k, v) -> (isNull(v) || v == 0) ? 0 : v - 1);
+                        case DELETE -> userCart.remove(id);
+                        default -> log.info("not found action");
                     }
-                    return true;
-                })
-                .then();
+                    return Mono.empty();
+                });
     }
 
     @Override
     public Flux<ItemDto> getCart() {
-        return Flux.fromIterable(cart.entrySet())
-                .flatMap(entry -> {
-                    Long itemId = entry.getKey();
-                    Integer count = entry.getValue();
+        return securityService.getCurrentUserId()
+                .flatMapMany(userId -> {
+                    Map<Long, Integer> userCart = cart.getOrDefault(userId, new HashMap<>());
 
-                    return itemService.getItemById(itemId)
-                            .map(item -> ItemDto.builder()
-                                    .id(item.getId())
-                                    .title(item.getTitle())
-                                    .description(item.getDescription())
-                                    .imgPath(item.getImgPath())
-                                    .price(item.getPrice())
-                                    .count(count)
-                                    .build());
+                    return Flux.fromIterable(userCart.entrySet())
+                            .flatMap(entry -> {
+                                Long itemId = entry.getKey();
+                                Integer count = entry.getValue();
+
+                                return itemService.getItemById(itemId)
+                                        .map(item -> ItemDto.builder()
+                                                .id(item.getId())
+                                                .title(item.getTitle())
+                                                .description(item.getDescription())
+                                                .imgPath(item.getImgPath())
+                                                .price(item.getPrice())
+                                                .count(count)
+                                                .build());
+                            });
                 });
     }
 
     @Override
     public Mono<Map<Long, Integer>> getCartItemsWithCounts() {
-        return Mono.just(new HashMap<>(cart));
+        return securityService.getCurrentUserId()
+                .map(userId -> new HashMap<>(cart.getOrDefault(userId, new HashMap<>())));
     }
 
     @Override
     public Mono<Void> clearCart() {
-        return Mono.fromRunnable(cart::clear);
+        return securityService.getCurrentUserId()
+                .doOnSuccess(cart::remove)
+                .then();
     }
 }

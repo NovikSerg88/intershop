@@ -1,11 +1,13 @@
-package com.novik;
+package com.novik.paymentservice;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class Main {
+public class PaymentServiceApplication {
+
     public static void main(String[] args) {
-        SpringApplication.run(Main.class, args);
+        SpringApplication.run(PaymentServiceApplication.class, args);
     }
+
 }

@@ -1,13 +1,13 @@
 databaseChangeLog:
   - changeSet:
-      id: 4
+      id: 5
       author: novik
       runAlways: true
       changes:
         - sql:
             sql: "TRUNCATE TABLE items RESTART IDENTITY CASCADE;"
         - sql:
-            sql: |
+            sql:
               INSERT INTO items (title, description, img_path, price)
               VALUES ('Товар 1',
                       'Описание 1',

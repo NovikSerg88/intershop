@@ -1,2 +1,8 @@
-package com.novik.intershop.service;public interface SecurityService {
+package com.novik.intershop.service;
+
+import reactor.core.publisher.Mono;
+
+public interface SecurityService {
+
+    Mono<Long> getCurrentUserId();
 }
